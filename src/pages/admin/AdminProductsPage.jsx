@@ -52,6 +52,32 @@ function ProductsList({ onNavigate }) {
     });
   }, [products, q, cat, filter]);
 
+  // Quick stock actions: all options to 0, or restock every option.
+  const setAllStock = async (p, qty) => {
+    setBusy(p.id);
+    setError(null);
+    const ids = p.product_variants.map((v) => v.id);
+    const { error: err } = await supabase.from('product_variants').update({ stock: qty }).in('id', ids);
+    setBusy(null);
+    if (err) { setError(err.message); return; }
+    setProducts((list) => list.map((x) => (x.id === p.id
+      ? { ...x, stock: qty * ids.length, product_variants: x.product_variants.map((v) => ({ ...v, stock: qty })) }
+      : x)));
+  };
+  const markOutOfStock = (p) => {
+    if (window.confirm(`¿Marcar "${p.name}" como fuera de stock? En la tienda se verá AGOTADO.`)) setAllStock(p, 0);
+  };
+  const restock = (p) => {
+    const answer = window.prompt(
+      `¿Cuántas unidades hay de "${p.name}"${p.variantCount > 1 ? ' (por cada opción)' : ''}?`,
+      '10'
+    );
+    if (answer === null) return;
+    const qty = parseInt(answer, 10);
+    if (!(qty > 0)) { setError('Escribe una cantidad mayor a 0.'); return; }
+    setAllStock(p, qty);
+  };
+
   const toggleVisible = async (p) => {
     setBusy(p.id);
     const { error: err } = await supabase.from('products').update({ is_active: !p.is_active }).eq('id', p.id);
@@ -146,11 +172,21 @@ function ProductsList({ onNavigate }) {
                   {formatPrice(p.base_price)}
                   {p.compare_at_price && <div style={{ fontSize: 11.5, color: '#8a7280', textDecoration: 'line-through' }}>{formatPrice(p.compare_at_price)}</div>}
                 </div>
-                <div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
                   {p.stock > 0 ? (
-                    <span style={{ fontSize: 13 }}>{p.stock}</span>
+                    <>
+                      <span style={{ fontSize: 13 }}>{p.stock}</span>
+                      <button onClick={() => markOutOfStock(p)} disabled={busy === p.id} className="admin-quick admin-quick--out">
+                        FUERA DE STOCK
+                      </button>
+                    </>
                   ) : (
-                    <span className="admin-badge admin-badge--red">SIN STOCK</span>
+                    <>
+                      <span className="admin-badge admin-badge--red">SIN STOCK</span>
+                      <button onClick={() => restock(p)} disabled={busy === p.id} className="admin-quick">
+                        REPONER
+                      </button>
+                    </>
                   )}
                 </div>
                 <div>

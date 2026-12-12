@@ -388,7 +388,7 @@ input, textarea { font-family: inherit; }
 .admin-table { border-top: 1px solid #ead7e0; }
 .admin-row {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) 110px 100px 70px 90px;
+  grid-template-columns: 56px minmax(0, 1fr) 110px 130px 70px 90px;
   gap: 16px;
   align-items: center;
   padding: 10px 6px;
@@ -433,3 +433,8 @@ input, textarea { font-family: inherit; }
   .admin-vrow--head { display: none; }
   .admin-savebar__inner { flex-wrap: wrap; }
 }
+.admin-quick { background: #fff; border: 1px solid #d9c3cd; color: #23161c; font-size: 9.5px; letter-spacing: 0.12em; padding: 5px 8px; cursor: pointer; font-family: var(--font-sans); white-space: nowrap; }
+.admin-quick:hover { border-color: #23161c; }
+.admin-quick--out { color: #b3123f; border-color: #f0b3c5; }
+.admin-quick--out:hover { background: #fdeef3; border-color: #b3123f; }
+.admin-quick:disabled { opacity: 0.5; cursor: wait; }
