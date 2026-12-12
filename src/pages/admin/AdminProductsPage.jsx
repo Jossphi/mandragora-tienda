@@ -4,6 +4,7 @@ import { fetchAdminProducts, fetchCategories } from '../../lib/admin';
 import { formatPrice } from '../../hooks/useProducts';
 import { inputStyle, primaryButton, alertStyle } from '../../components/ui/formStyles';
 import AdminGuard from './AdminGuard';
+import AdminNav from './AdminNav';
 
 const FILTERS = [
   { id: 'all', label: 'Todos' },
@@ -94,9 +95,9 @@ function ProductsList({ onNavigate }) {
 
   return (
     <main className="page-enter admin-wrap">
+      <AdminNav active="admin" onNavigate={onNavigate} />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap', marginBottom: 26 }}>
         <div>
-          <div style={{ fontSize: '10.5px', letterSpacing: '0.3em', color: '#aa2159' }}>PANEL DE ADMINISTRACIÓN</div>
           <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: 'clamp(36px, 5vw, 50px)', margin: '8px 0 4px' }}>Productos</h1>
           {counts && (
             <div style={{ fontSize: 13, color: '#8a7280' }}>
