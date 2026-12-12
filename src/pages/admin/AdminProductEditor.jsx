@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import AdminGuard from './AdminGuard';
 import {
   fetchCategories, fetchProductForEdit, saveProduct, deleteProduct, uniqueSlug, isSlugTaken,
-  uploadProductImage, deleteProductImage, saveImageOrder,
+  uploadProductImage, deleteProductImage, saveImageOrder, fetchProductCost, saveProductCost,
 } from '../../lib/admin';
 import { slugify } from '../../lib/routes';
 import { formatPrice } from '../../hooks/useProducts';
@@ -32,6 +32,7 @@ function Editor({ productId, onNavigate }) {
   const [optionType, setOptionType] = useState('none'); // none | color | version
   const [variants, setVariants] = useState([{ key: 'n0', label: 'Estándar', price_modifier: 0, stock: 10 }]);
   const [removedVariants, setRemovedVariants] = useState([]);
+  const [cost, setCost] = useState('');
   const [images, setImages] = useState([]);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(0);
@@ -63,6 +64,7 @@ function Editor({ productId, onNavigate }) {
         setVariants(vs.length ? vs : [{ key: 'n0', label: 'Estándar', price_modifier: 0, stock: 0 }]);
         setOptionType(vs.some((v) => v.color) ? 'color' : vs.length > 1 ? 'version' : 'none');
         setImages(p.product_images);
+        return fetchProductCost(p.id).then((c) => setCost(c === null ? '' : String(c)));
       })
       .catch((e) => setMsg({ type: 'error', text: e.message }))
       .finally(() => setLoading(false));
@@ -125,6 +127,7 @@ function Editor({ productId, onNavigate }) {
         color: optionType === 'color' ? v.label : null,
       }));
       const { id, warnings } = await saveProduct({ ...form, slug }, vs, removedVariants);
+      await saveProductCost(id, cost === '' ? '' : Number(cost));
       setDirty(false);
       if (isNew) {
         onNavigate(`admin/product/${id}`, { replace: true });
@@ -285,6 +288,20 @@ function Editor({ productId, onNavigate }) {
               <Field label="PRECIO ANTES — SOLO SI ESTÁ EN OFERTA">
                 <input type="number" min="0" step="0.1" value={form.compare_at_price} onChange={set('compare_at_price')} style={inputStyle} placeholder="Vacío = sin oferta" />
               </Field>
+            </div>
+            <div className="form-grid" style={{ marginTop: 16 }}>
+              <Field label="COSTO (S/) — SOLO LO VES TÚ">
+                <input type="number" min="0" step="0.1" value={cost} onChange={(e) => { setCost(e.target.value); setDirty(true); }} style={inputStyle} placeholder="Lo que te cuesta hacerlo" />
+              </Field>
+              <div style={{ alignSelf: 'end', fontSize: 13, paddingBottom: 12 }}>
+                {cost !== '' && Number(form.base_price) > 0 ? (
+                  <span style={{ color: Number(form.base_price) - Number(cost) >= 0 ? '#137a4b' : '#b3123f' }}>
+                    Ganas {formatPrice(Number(form.base_price) - Number(cost))} por pieza ({Math.round(((Number(form.base_price) - Number(cost)) / Number(form.base_price)) * 100)}%)
+                  </span>
+                ) : (
+                  <span style={{ color: '#8a7280' }}>Con el costo se calculan tus ganancias.</span>
+                )}
+              </div>
             </div>
             {form.compare_at_price !== '' && Number(form.compare_at_price) > Number(form.base_price) && (
               <div style={{ fontSize: 12.5, color: '#137a4b', marginTop: 10 }}>

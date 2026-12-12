@@ -8,7 +8,9 @@ import Breadcrumbs from '../components/ui/Breadcrumbs';
 
 const ORDER_SELECT = `
   id, order_number, created_at, payment_method, payment_receipt_url, subtotal, shipping_cost, total_amount, shipping_address,
+  tracking_number,
   order_statuses ( code, label, color_hex ),
+  order_status_history ( id, note, created_at, order_statuses ( label, color_hex ) ),
   order_items ( id, quantity, unit_price, product_variants ( label, products ( name, slug, product_images ( image_url, is_primary ) ) ) )
 `;
 const MAX_FILE_MB = 8;
@@ -123,6 +125,35 @@ export default function OrderPage({ orderId, onNavigate }) {
                 <p style={{ fontSize: 12.5, color: '#137a4b', marginTop: 12 }}>✓ Ya subiste tu comprobante. Lo estamos revisando.</p>
               )}
               {msg && <div style={{ ...alertStyle(msg.type), marginTop: 14 }}>{msg.text}</div>}
+            </section>
+          )}
+
+          {order.tracking_number && (
+            <section style={{ background: '#f8eef3', padding: '18px 20px' }}>
+              <div style={{ fontSize: 11, letterSpacing: '0.2em', marginBottom: 6 }}>SEGUIMIENTO DEL ENVÍO</div>
+              <div style={{ fontSize: 16 }}>{order.tracking_number}</div>
+            </section>
+          )}
+
+          {order.order_status_history?.length > 0 && (
+            <section>
+              <div style={{ fontSize: 11, letterSpacing: '0.2em', marginBottom: 14 }}>ESTADO DE TU PEDIDO</div>
+              <ol className="timeline">
+                {[...order.order_status_history]
+                  .sort((x, y) => new Date(x.created_at) - new Date(y.created_at))
+                  .map((h) => (
+                    <li key={h.id}>
+                      <span className="timeline__dot" style={{ background: h.order_statuses?.color_hex || '#aaa' }} />
+                      <div>
+                        <div style={{ fontSize: 13.5 }}>{h.order_statuses?.label}</div>
+                        {h.note && <div style={{ fontSize: 13, color: '#5a4450' }}>{h.note}</div>}
+                        <div style={{ fontSize: 11.5, color: '#8a7280' }}>
+                          {new Date(h.created_at).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' })}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+              </ol>
             </section>
           )}
 
