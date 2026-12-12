@@ -41,7 +41,16 @@ export default function ProductCard({ product, onAddToCart, onNavigate, dark = f
         <ImageSlot src={product.image} alt={product.name} label={product.name} dark={dark} />
 
         {/* Badge */}
-        {product.tag && (
+        {product.stock <= 0 ? (
+          <span
+            style={{
+              position: 'absolute', top: 12, left: 12, background: '#23161c', color: '#fff',
+              fontSize: '9.5px', letterSpacing: '0.18em', padding: '5px 10px', pointerEvents: 'none', fontFamily: 'var(--font-sans)',
+            }}
+          >
+            AGOTADO
+          </span>
+        ) : product.tag && (
           <span
             style={{
               position: 'absolute',
@@ -66,6 +75,7 @@ export default function ProductCard({ product, onAddToCart, onNavigate, dark = f
             e.preventDefault();
             e.stopPropagation();
             // Products with colors/versions need a choice first.
+            if (product.stock <= 0) return;
             if ((product.variants?.length || 0) > 1) {
               if (onNavigate) onNavigate(`product/${product.id}`);
             } else if (onAddToCart) {
@@ -90,7 +100,7 @@ export default function ProductCard({ product, onAddToCart, onNavigate, dark = f
             fontFamily: 'var(--font-sans)',
           }}
         >
-          {(product.variants?.length || 0) > 1 ? 'ELEGIR OPCIÓN' : 'AÑADIR AL CARRITO'}
+          {product.stock <= 0 ? 'AGOTADO' : (product.variants?.length || 0) > 1 ? 'ELEGIR OPCIÓN' : 'AÑADIR AL CARRITO'}
         </button>
       </a>
 

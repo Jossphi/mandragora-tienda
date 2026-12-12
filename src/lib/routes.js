@@ -30,6 +30,8 @@ const STATIC_BY_PATH = Object.fromEntries(Object.entries(STATIC).map(([k, v]) =>
 export function pageToPath(page) {
   if (!page) return '/';
   if (STATIC[page]) return STATIC[page];
+  if (page === 'admin') return '/admin';
+  if (page.startsWith('admin/product/')) return `/admin/producto/${page.slice(14)}`;
   if (page.startsWith('product/')) return `/producto/${page.slice(8)}`;
   if (page.startsWith('order/')) return `/pedido/${page.slice(6)}`;
   if (page.startsWith('joyeria/')) return `/joyeria/${slugify(page.slice(8))}`;
@@ -47,7 +49,8 @@ export function pathToPage(pathname, search = '') {
     }
     return STATIC_BY_PATH[path];
   }
-  const [, first, second] = path.split('/');
+  const [, first, second, third] = path.split('/');
+  if (first === 'admin') return second === 'producto' && third ? `admin/product/${third}` : 'admin';
   if (first === 'producto' && second) return `product/${second}`;
   if (first === 'pedido' && second) return `order/${second}`;
   if (first === 'joyeria' && second) {

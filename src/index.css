@@ -381,3 +381,55 @@ input, textarea { font-family: inherit; }
   .order-row { grid-template-columns: 1fr auto; row-gap: 8px; }
   .order-row > span:last-child { display: none; }
 }
+
+/* ─── Admin panel ─── */
+.admin-wrap { max-width: 1240px; margin: 0 auto; padding: 44px clamp(16px, 4vw, 40px) 60px; }
+.admin-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.admin-table { border-top: 1px solid #ead7e0; }
+.admin-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 110px 100px 70px 90px;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 6px;
+  border-bottom: 1px solid #f0dde5;
+}
+.admin-row:hover:not(.admin-row--head) { background: #fbf3f7; }
+.admin-row--head { font-size: 10.5px; letter-spacing: 0.18em; color: #8a7280; padding: 12px 6px; }
+.admin-thumb { width: 56px; height: 70px; background: #efe2e9; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #8a7280; }
+.admin-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.admin-badge { display: inline-block; font-size: 10px; letter-spacing: 0.14em; padding: 4px 8px; border: 1px solid #d9c3cd; color: #5a4450; background: #fff; white-space: nowrap; }
+.admin-badge--red { color: #b3123f; border-color: #f0b3c5; background: #fdeef3; }
+.admin-badge--green { color: #137a4b; border-color: #bfe8d2; background: #e8f7ef; }
+.admin-switch { width: 42px; height: 24px; border-radius: 999px; border: none; background: #d9c3cd; position: relative; cursor: pointer; transition: background 200ms; padding: 0; }
+.admin-switch span { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 200ms; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.admin-switch.is-on { background: #1f9d63; }
+.admin-switch.is-on span { transform: translateX(18px); }
+.admin-editor { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.admin-card { background: #fff; border: 1px solid #ead7e0; padding: clamp(18px, 3vw, 28px); }
+.admin-variants { border-top: 1px solid #f0dde5; }
+.admin-vrow { display: grid; grid-template-columns: minmax(0, 1.4fr) 130px minmax(0, 1.2fr) 80px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0dde5; }
+.admin-vrow--head { font-size: 10.5px; letter-spacing: 0.16em; color: #8a7280; }
+.admin-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
+.admin-image { display: flex; flex-direction: column; }
+.admin-image__pic { position: relative; aspect-ratio: 3/4; background: #efe2e9; overflow: hidden; }
+.admin-image__pic img { width: 100%; height: 100%; object-fit: cover; }
+.admin-image__tag { position: absolute; left: 6px; top: 6px; background: #aa2159; color: #fff; font-size: 9px; letter-spacing: 0.14em; padding: 3px 6px; }
+.admin-image--add { aspect-ratio: 3/4; border: 1.5px dashed #d2b3c1; background: #fbf3f7; color: #8a5f73; font-size: 11px; letter-spacing: 0.14em; cursor: pointer; font-family: var(--font-sans); align-items: center; justify-content: center; }
+.admin-savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(253, 248, 250, 0.97); border-top: 1px solid #ead7e0; backdrop-filter: blur(8px); }
+.admin-savebar__inner { max-width: 1240px; margin: 0 auto; padding: 12px clamp(16px, 4vw, 40px); display: flex; gap: 12px; align-items: center; }
+@media (max-width: 900px) {
+  .admin-editor { grid-template-columns: 1fr; }
+  .admin-editor .cart-summary { display: none; }
+}
+@media (max-width: 720px) {
+  .admin-row { grid-template-columns: 48px minmax(0, 1fr) 70px; row-gap: 6px; }
+  .admin-row--head { display: none; }
+  .admin-row > :nth-child(4) { grid-column: 2; }
+  .admin-row > :nth-child(5) { grid-column: 3; grid-row: 2; }
+  .admin-row > :nth-child(6) { grid-column: 3; grid-row: 1; }
+  .admin-row > :nth-child(3) { grid-column: 2; }
+  .admin-vrow { grid-template-columns: 1fr 1fr; }
+  .admin-vrow--head { display: none; }
+  .admin-savebar__inner { flex-wrap: wrap; }
+}
