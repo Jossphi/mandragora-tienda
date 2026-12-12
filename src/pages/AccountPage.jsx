@@ -118,8 +118,48 @@ export default function AccountPage({ onNavigate }) {
             {msg && <div style={alertStyle(msg.type)}>{msg.text}</div>}
             <button type="submit" disabled={saving} style={primaryButton(saving)}>{saving ? 'GUARDANDO...' : 'GUARDAR'}</button>
           </form>
+          <ChangePassword />
         </aside>
       </div>
     </main>
+  );
+}
+
+function ChangePassword() {
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState(null);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setMsg(null);
+    if (pw.length < 8) { setMsg({ type: 'error', text: 'Usa al menos 8 caracteres.' }); return; }
+    if (pw !== pw2) { setMsg({ type: 'error', text: 'Las contraseñas no coinciden.' }); return; }
+    setSaving(true);
+    const { error } = await supabase.auth.updateUser({ password: pw });
+    setSaving(false);
+    if (error) {
+      setMsg({ type: 'error', text: error.message.includes('different') ? 'La nueva contraseña debe ser distinta a la actual.' : 'No se pudo cambiar la contraseña.' });
+      return;
+    }
+    setPw(''); setPw2('');
+    setMsg({ type: 'success', text: 'Contraseña actualizada.' });
+  };
+
+  return (
+    <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 30, paddingTop: 24, borderTop: '1px solid #ead7e0' }}>
+      <div style={{ fontSize: 11, letterSpacing: '0.2em' }}>CAMBIAR CONTRASEÑA</div>
+      <div>
+        <label style={labelStyle}>NUEVA CONTRASEÑA</label>
+        <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} style={inputStyle} autoComplete="new-password" minLength={8} required />
+      </div>
+      <div>
+        <label style={labelStyle}>REPITE LA CONTRASEÑA</label>
+        <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} style={inputStyle} autoComplete="new-password" minLength={8} required />
+      </div>
+      {msg && <div style={alertStyle(msg.type)}>{msg.text}</div>}
+      <button type="submit" disabled={saving} style={primaryButton(saving)}>{saving ? 'GUARDANDO...' : 'CAMBIAR CONTRASEÑA'}</button>
+    </form>
   );
 }
