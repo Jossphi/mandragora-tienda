@@ -6,7 +6,8 @@ import { COLLECTIONS, MEGA_JOYERIA_A, MEGA_JOYERIA_B, MEGA_COLECCIONES_A, MEGA_C
 export default function Header({ cartCount, onNavigate }) {
   const [megaMenu, setMegaMenu] = useState(null); // null | 'joyeria' | 'colecciones'
   const [mobileMenu, setMobileMenu] = useState(false);
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const isAdmin = profile?.roles?.name === 'admin';
 
   const navLink = (page, label, color = '#23161c') => (
     <a
@@ -137,6 +138,17 @@ export default function Header({ cartCount, onNavigate }) {
             NOSOTROS
           </a>
           
+          {isAdmin && (
+            <a
+              href="/admin"
+              className="hide-on-mobile"
+              onClick={(e) => { e.preventDefault(); onNavigate('admin'); setMegaMenu(null); }}
+              style={{ color: '#fff', background: '#aa2159', padding: '5px 10px', whiteSpace: 'nowrap', fontSize: 10.5, letterSpacing: '0.18em' }}
+            >
+              ADMIN
+            </a>
+          )}
+
           <a
             href="#"
             className="hide-on-mobile"
@@ -261,6 +273,7 @@ export default function Header({ cartCount, onNavigate }) {
             <hr style={{ border: 'none', borderTop: '1px solid #eee' }} />
             <a href="#" onClick={(e) => { e.preventDefault(); onNavigate('nosotros'); setMobileMenu(false); }}>NOSOTROS</a>
             <a href="#" onClick={(e) => { e.preventDefault(); onNavigate(user ? 'account' : 'login'); setMobileMenu(false); }}>{user ? 'MI CUENTA' : 'LOGIN'}</a>
+            {isAdmin && <a href="/admin" style={{ color: '#aa2159' }} onClick={(e) => { e.preventDefault(); onNavigate('admin'); setMobileMenu(false); }}>PANEL ADMIN</a>}
           </div>
         </div>
       )}

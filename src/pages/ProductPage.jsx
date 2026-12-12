@@ -17,6 +17,13 @@ export default function ProductPage({ productId, onAddToCart, onNavigate }) {
     setActiveImage(null);
   }, [productId]);
 
+  // Start on the first option that has stock.
+  useEffect(() => {
+    if (!product?.variants?.length) return;
+    const i = product.variants.findIndex((v) => v.stock > 0);
+    setVariantIdx(i > 0 ? i : 0);
+  }, [product]);
+
   // Tab title and description of this product (also used when sharing).
   useEffect(() => {
     if (!product) return;
@@ -207,7 +214,10 @@ export default function ProductPage({ productId, onAddToCart, onNavigate }) {
                         border: `1px solid ${active ? '#aa2159' : (dark ? '#444' : '#e6cdd8')}`,
                         background: active ? '#aa2159' : 'transparent',
                         color: active ? '#fff' : (dark ? '#fff' : '#23161c'),
+                        textDecoration: v.stock <= 0 ? 'line-through' : 'none',
+                        opacity: v.stock <= 0 && !active ? 0.55 : 1,
                       }}
+                      title={v.stock <= 0 ? 'Agotado' : undefined}
                     >
                       {v.label.toUpperCase()}
                       {v.priceModifier > 0 ? ` (+${formatPrice(v.priceModifier)})` : ''}
@@ -237,7 +247,7 @@ export default function ProductPage({ productId, onAddToCart, onNavigate }) {
               </div>
               
               <div style={{ fontSize: 12, color: stock <= 3 ? '#aa2159' : (dark ? '#888' : '#8a7280') }}>
-                {stock <= 0 ? 'Disponible a pedido' : stock <= 3 ? `¡Solo quedan ${stock} unidades!` : `${stock} disponibles`}
+                {stock <= 0 ? 'Agotado por el momento' : stock <= 3 ? `¡Solo quedan ${stock} unidades!` : `${stock} disponibles`}
               </div>
             </div>
           </div>
@@ -247,22 +257,22 @@ export default function ProductPage({ productId, onAddToCart, onNavigate }) {
             onClick={() => onAddToCart(product, variant, qty)}
             disabled={stock <= 0}
             style={{
-              background: dark ? '#fff' : '#23161c',
-              color: dark ? '#0c0c0c' : '#fff',
+              background: stock <= 0 ? '#bdb0b6' : dark ? '#fff' : '#23161c',
+              color: dark && stock > 0 ? '#0c0c0c' : '#fff',
               padding: '18px 40px',
               fontSize: 12,
               letterSpacing: '0.24em',
               marginTop: 10,
               border: 'none',
-              cursor: 'pointer',
+              cursor: stock <= 0 ? 'not-allowed' : 'pointer',
               fontFamily: 'var(--font-sans)',
               transition: 'background 200ms',
               width: '100%'
             }}
-            onMouseOver={e => e.currentTarget.style.background = dark ? '#ecc0d1' : '#aa2159'}
-            onMouseOut={e => e.currentTarget.style.background = dark ? '#fff' : '#23161c'}
+            onMouseOver={e => { if (stock > 0) e.currentTarget.style.background = dark ? '#ecc0d1' : '#aa2159'; }}
+            onMouseOut={e => { if (stock > 0) e.currentTarget.style.background = dark ? '#fff' : '#23161c'; }}
           >
-            AÑADIR AL CARRITO
+            {stock <= 0 ? 'AGOTADO' : 'AÑADIR AL CARRITO'}
           </button>
 
           <button

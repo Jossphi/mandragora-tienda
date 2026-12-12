@@ -20,6 +20,8 @@ import CartPage from './pages/CartPage';
 import CheckoutPage from './pages/CheckoutPage';
 import AccountPage from './pages/AccountPage';
 import OrderPage from './pages/OrderPage';
+import AdminProductsPage from './pages/admin/AdminProductsPage';
+import AdminProductEditor from './pages/admin/AdminProductEditor';
 
 export default function App() {
   // The current page comes from the URL, so links can be shared and reloaded.
@@ -72,9 +74,14 @@ export default function App() {
         return <AccountPage onNavigate={navigate} />;
       case 'login':
         return <LoginPage key="login" onNavigate={navigate} />;
+      case 'admin':
+        return <AdminProductsPage onNavigate={navigate} />;
       default:
         if (page.startsWith('login?next=')) {
           return <LoginPage key={page} onNavigate={navigate} next={page.slice('login?next='.length)} />;
+        }
+        if (page.startsWith('admin/product/')) {
+          return <AdminProductEditor productId={page.slice('admin/product/'.length)} onNavigate={navigate} />;
         }
         if (page.startsWith('order/')) {
           return <OrderPage orderId={page.slice('order/'.length)} onNavigate={navigate} />;
